@@ -1,0 +1,21 @@
+server:
+  port: 8081
+  shutdown: graceful
+spring:
+  application:
+    name: detector
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVIDORES:localhost:9092}
+    streams:
+      application-id: vigia-detector
+      properties:
+        processing.guarantee: exactly_once_v2
+        replication.factor: 1
+        commit.interval.ms: 200
+        statestore.cache.max.bytes: 0
+        num.stream.threads: 2
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

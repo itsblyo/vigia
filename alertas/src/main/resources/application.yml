@@ -1,0 +1,25 @@
+server:
+  port: 8082
+  shutdown: graceful
+spring:
+  application:
+    name: alertas
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/alertas
+    username: ${DB_USUARIO:vigia}
+    password: ${DB_CLAVE:}
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVIDORES:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      isolation-level: read_committed
+  mvc:
+    problemdetails:
+      enabled: true
+vigia:
+  clave-panel: ${CLAVE_PANEL}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

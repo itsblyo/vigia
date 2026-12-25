@@ -1,0 +1,33 @@
+:root { color-scheme: dark; --fondo: #0b1220; --caja: #131d30; --borde: #24324b; --texto: #e8eef8; --suave: #9fb0c9; --acento: #5ba3e0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
+header, main { max-width: 1040px; margin: 0 auto; padding: 24px; }
+header { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 0; }
+h1 { margin: 0; font-size: 1.75rem; }
+h2 { font-size: 1.1rem; margin: 32px 0 12px; }
+p { margin: 0; color: var(--suave); }
+#conexion.viva { color: #7dd3a0; }
+.cifras { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--borde); border-radius: 12px; background: var(--caja); }
+.cifras div { padding: 18px 22px; border-left: 1px solid var(--borde); }
+.cifras div:first-child { border-left: 0; }
+.cifras strong { display: block; font-size: 1.9rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.cifras span { color: var(--suave); font-size: .9rem; }
+svg { width: 100%; height: 140px; background: var(--caja); border: 1px solid var(--borde); border-radius: 12px; }
+rect { fill: var(--acento); }
+ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--borde); border-radius: 12px; background: var(--caja); }
+ul:empty { display: none; }
+li { display: grid; grid-template-columns: 10rem 1fr auto auto; gap: 16px; align-items: center; padding: 12px 20px; border-top: 1px solid var(--borde); }
+li:first-child { border-top: 0; }
+li small { color: var(--suave); display: block; }
+li .monto { font-variant-numeric: tabular-nums; }
+.tipo { font-weight: 600; }
+.RAFAGA { color: #ffc46b; } .VIAJE_IMPOSIBLE { color: #ff9b9b; } .MONTO_INUSUAL { color: #c9b3ff; }
+button { font: inherit; font-size: .9rem; color: var(--texto); background: transparent; border: 1px solid var(--borde); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--acento); }
+button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .cifras { grid-template-columns: 1fr; }
+  .cifras div { border-left: 0; border-top: 1px solid var(--borde); }
+  .cifras div:first-child { border-top: 0; }
+  li { grid-template-columns: 1fr auto; }
+}

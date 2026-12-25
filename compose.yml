@@ -1,0 +1,72 @@
+name: vigia
+
+x-servicio: &servicio
+  restart: on-failure
+  mem_limit: 512m
+
+services:
+  ingesta:
+    <<: *servicio
+    build: { context: ., args: { SERVICIO: ingesta } }
+    ports: ["127.0.0.1:9480:8080"]
+    environment:
+      KAFKA_SERVIDORES: kafka:9092
+      API_KEY: ${API_KEY:?Copia .env.example como .env}
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  detector:
+    <<: *servicio
+    build: { context: ., args: { SERVICIO: detector } }
+    environment:
+      KAFKA_SERVIDORES: kafka:9092
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  alertas:
+    <<: *servicio
+    build: { context: ., args: { SERVICIO: alertas } }
+    ports: ["127.0.0.1:9482:8080"] # Panel
+    environment:
+      KAFKA_SERVIDORES: kafka:9092
+      DB_HOST: postgres
+      DB_CLAVE: ${DB_CLAVE:?Copia .env.example como .env}
+      CLAVE_PANEL: ${CLAVE_PANEL:?Copia .env.example como .env}
+    depends_on:
+      kafka: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: vigia
+      POSTGRES_PASSWORD: ${DB_CLAVE}
+      POSTGRES_DB: alertas
+    volumes: ["datos:/var/lib/postgresql/data"]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U vigia -d alertas -h 127.0.0.1"]
+      interval: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # Necesario para las transacciones de "exactamente una vez" con un solo nodo
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck:
+      test: [CMD-SHELL, "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  datos:
